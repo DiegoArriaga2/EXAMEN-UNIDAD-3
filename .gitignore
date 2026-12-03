@@ -7,3 +7,4 @@ modelos/*.joblib
 modelos/*.pth
 datos/envios_logistica.csv
 datos/MNIST/
+Reporte_Sistema_IA_Logistica.docx
