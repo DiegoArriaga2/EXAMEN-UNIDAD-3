@@ -1,0 +1,9 @@
+﻿__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+modelos/*.joblib
+modelos/*.pth
+datos/envios_logistica.csv
+datos/MNIST/

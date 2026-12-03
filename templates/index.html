@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b13">
+    <title>Logística Mexicana | Laboratorio IA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Navegación principal">
+            <a class="brand" href="#inicio" aria-label="Logística Mexicana, inicio">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="brand-copy"><strong>LOGI<span>SMART</span></strong><small>AI OPERATIONS</small></span>
+            </a>
+
+            <div class="nav-label">ESPACIO DE TRABAJO</div>
+            <nav class="side-nav">
+                <a class="nav-link active" href="#inicio"><span class="nav-icon">⌂</span>Vista general</a>
+                <a class="nav-link" href="#datos"><span class="nav-icon">▦</span>Datos de envíos</a>
+                <a class="nav-link" href="#random-forest"><span class="nav-icon">◈</span>Predicción de retrasos</a>
+                <a class="nav-link" href="#kmeans"><span class="nav-icon">◉</span>Segmentación</a>
+                <a class="nav-link" href="#cnn"><span class="nav-icon">▧</span>Visión artificial</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-card">
+                    <span class="status-dot"></span>
+                    <div><strong>Entorno local</strong><small>Panel listo para explorar</small></div>
+                </div>
+                <div class="sidebar-foot">LOGÍSTICA MEXICANA <span>·</span> 2026</div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <span id="inicio" class="anchor-target" aria-hidden="true"></span>
+            <header class="topbar">
+                <div class="breadcrumb">Workspace <span>/</span> <strong>Panel de inteligencia</strong></div>
+                <div class="topbar-meta"><span class="live-indicator"></span> SISTEMA DE DEMOSTRACIÓN <span class="topbar-divider"></span><span>ES-MX</span></div>
+            </header>
+
+            <div class="page-content">
+                <section class="welcome-row" aria-labelledby="page-title">
+                    <div>
+                        <p class="eyebrow"><span class="eyebrow-line"></span> CENTRO DE OPERACIONES · IA</p>
+                        <h1 id="page-title">Inteligencia <span>en movimiento.</span></h1>
+                        <p class="welcome-copy">Explora tus datos, evalúa modelos y encuentra señales para tomar mejores decisiones logísticas.</p>
+                    </div>
+                    <div class="welcome-chip"><span class="chip-orb"></span><span>Laboratorio<br><strong>activo</strong></span></div>
+                </section>
+
+                <section class="overview-grid" aria-label="Estado del laboratorio">
+                    <article class="overview-card overview-primary">
+                        <div class="overview-symbol">▦</div>
+                        <div class="overview-label">ENVÍOS EN EL CONJUNTO</div>
+                        <strong class="overview-value">{% if estado.datos %}{{ "{:,}".format(estado.datos.total) }}{% else %}—{% endif %}</strong>
+                        <span class="overview-note">{% if estado.datos %}Registros generados{% else %}Genera los datos para comenzar{% endif %}</span>
+                    </article>
+                    <article class="overview-card">
+                        <div class="overview-symbol symbol-violet">◈</div>
+                        <div class="overview-label">MODELO PREDICTIVO</div>
+                        <strong class="overview-value">{% if estado.rf %}Listo{% else %}Pendiente{% endif %}</strong>
+                        <span class="overview-note">Random Forest · retrasos</span>
+                    </article>
+                    <article class="overview-card">
+                        <div class="overview-symbol symbol-lime">◉</div>
+                        <div class="overview-label">SEGMENTACIÓN</div>
+                        <strong class="overview-value">{% if estado.kmeans %}3 grupos{% else %}Pendiente{% endif %}</strong>
+                        <span class="overview-note">K-Means · análisis de perfiles</span>
+                    </article>
+                    <article class="overview-card overview-status">
+                        <div class="overview-label">FLUJO DE TRABAJO</div>
+                        <div class="workflow-line"><span class="workflow-node {% if estado.datos %}done{% endif %}"></span><span class="workflow-track"></span><span class="workflow-node {% if estado.datos %}done{% endif %}"></span><span class="workflow-track"></span><span class="workflow-node {% if estado.rf %}done{% endif %}"></span></div>
+                        <span class="overview-note">{% if estado.rf %}Datos y predicción listos{% elif estado.datos %}Datos listos · entrena el modelo{% else %}Datos <span class="muted-separator">→</span> Modelo <span class="muted-separator">→</span> Decisión{% endif %}</span>
+                    </article>
+                </section>
+
+                <section class="module-panel data-panel" id="datos" aria-labelledby="data-title">
+                    <div class="section-heading">
+                        <div class="section-title-group"><span class="section-icon cyan-icon">▦</span><div><p class="section-kicker">PREPARACIÓN</p><h2 id="data-title">Datos de envíos</h2></div></div>
+                        <span class="section-index">01 <span>/</span> DATASET</span>
+                    </div>
+                    <div class="panel-intro"><p>Genera un conjunto simulado para alimentar los análisis del laboratorio.</p>
+                        <form method="POST"><button name="accion" value="generar_datos" class="button button-primary"><span aria-hidden="true">＋</span> Generar 1,000,000 de envíos</button></form>
+                    </div>
+                    {% if estado.datos %}
+                    <div class="result-callout"><span class="result-check">✓</span><span><strong>Conjunto generado</strong><small>{{ "{:,}".format(estado.datos.total) }} registros · Retrasos: {{ estado.datos.conteo_retraso }}</small></span></div>
+                    <div class="data-columns">
+                        <div><h3 class="subheading">Muestra del conjunto</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>Distancia</th><th>Peso</th><th>Tráfico</th><th>Preparación</th><th>Paquetes</th><th>Estado</th></tr></thead><tbody>{% for fila in estado.datos.primeros_5 %}<tr><td>{{ fila.distancia_km }} km</td><td>{{ fila.peso_kg }} kg</td><td>{{ fila.trafico }}/10</td><td>{{ fila.preparacion_horas }} h</td><td>{{ fila.paquetes }}</td><td><span class="table-tag {% if fila.retraso == 1 %}tag-warning{% else %}tag-success{% endif %}">{% if fila.retraso == 1 %}Retraso{% else %}A tiempo{% endif %}</span></td></tr>{% endfor %}</tbody></table></div></div>
+                        <div><h3 class="subheading">Resumen estadístico</h3><div class="table-scroll stats-table">{{ estado.datos.resumen | safe }}</div></div>
+                    </div>
+                    {% else %}<div class="empty-hint"><span class="hint-mark">i</span> Aún no hay datos. Genera el conjunto para habilitar el entrenamiento y la segmentación.</div>{% endif %}
+                </section>
+
+                <div class="analysis-grid">
+                    <section class="module-panel analysis-panel" id="random-forest" aria-labelledby="rf-title">
+                        <div class="section-heading">
+                            <div class="section-title-group"><span class="section-icon violet-icon">◈</span><div><p class="section-kicker">APRENDIZAJE SUPERVISADO</p><h2 id="rf-title">Riesgo de retraso</h2></div></div><span class="section-index">02 <span>/</span> RANDOM FOREST</span>
+                        </div>
+                        <p class="module-description">Entrena un modelo para estimar si un envío podría llegar tarde.</p>
+                        <form method="POST"><button name="accion" value="entrenar_rf" class="button button-secondary"><span aria-hidden="true">▶</span> Entrenar modelo</button></form>
+                        {% if estado.rf %}
+                        <div class="metric-grid"><div class="metric-item"><span>Accuracy</span><strong>{{ estado.rf.accuracy }}<small>%</small></strong></div><div class="metric-item"><span>Precision</span><strong>{{ estado.rf.precision }}<small>%</small></strong></div><div class="metric-item"><span>Recall</span><strong>{{ estado.rf.recall }}<small>%</small></strong></div><div class="metric-item"><span>F1-score</span><strong>{{ estado.rf.f1 }}<small>%</small></strong></div></div>
+                        <div class="chart-frame"><img src="{{ url_for('static', filename=estado.rf.imagen) }}" alt="Matriz de confusión del modelo Random Forest" loading="lazy"></div>
+                        <div class="prediction-block"><h3 class="subheading">Prueba con un envío</h3><form method="POST" class="prediction-form">
+                            <label>Distancia (km)<input type="number" step="0.1" name="distancia" value="850" required></label><label>Peso (kg)<input type="number" step="0.1" name="peso" value="25" required></label><label>Tráfico (1–10)<input type="number" name="trafico" min="1" max="10" value="8" required></label><label>Preparación (h)<input type="number" step="0.1" name="preparacion" value="6" required></label><label>Paquetes<input type="number" name="paquetes" value="12" required></label><button name="accion" value="predecir_rf" class="button button-primary prediction-button">Calcular riesgo <span aria-hidden="true">↗</span></button>
+                        </form>
+                        {% if estado.prediccion_manual %}<div class="prediction-result {% if estado.prediccion_manual.retraso == 1 %}prediction-warning{% else %}prediction-good{% endif %}"><span class="result-check">{% if estado.prediccion_manual.retraso == 1 %}!{% else %}✓{% endif %}</span><span><strong>{% if estado.prediccion_manual.retraso == 1 %}Riesgo de retraso{% else %}Entrega a tiempo{% endif %}</strong><small>Probabilidad de retraso: {{ estado.prediccion_manual.probabilidad }}%</small></span></div>{% endif %}</div>
+                        {% else %}<div class="empty-state"><span class="empty-glyph">◈</span><strong>El modelo aún no está entrenado</strong><span>Entrénalo para consultar métricas y probar predicciones.</span></div>{% endif %}
+                    </section>
+
+                    <section class="module-panel analysis-panel" id="kmeans" aria-labelledby="kmeans-title">
+                        <div class="section-heading">
+                            <div class="section-title-group"><span class="section-icon lime-icon">◉</span><div><p class="section-kicker">APRENDIZAJE NO SUPERVISADO</p><h2 id="kmeans-title">Perfiles de envío</h2></div></div><span class="section-index">03 <span>/</span> K-MEANS</span>
+                        </div>
+                        <p class="module-description">Agrupa envíos con características similares en tres perfiles operativos.</p>
+                        <form method="POST"><button name="accion" value="ejecutar_kmeans" class="button button-secondary"><span aria-hidden="true">▶</span> Ejecutar segmentación</button></form>
+                        {% if estado.kmeans %}<div class="cluster-summary"><span>Envíos agrupados</span><strong>{% for numero, cantidad in estado.kmeans.conteo.items() %}<span class="cluster-count"><i class="cluster-dot cluster-dot-{{ numero }}"></i>{{ "{:,}".format(cantidad) }}</span>{% endfor %}</strong></div>
+                        <div class="chart-frame"><img src="{{ url_for('static', filename=estado.kmeans.imagen) }}" alt="Gráfica de segmentación de envíos por distancia y peso" loading="lazy"></div>
+                        <h3 class="subheading">Características promedio por grupo</h3><div class="table-scroll stats-table">{{ estado.kmeans.perfil_html | safe }}</div>
+                        {% else %}<div class="empty-state"><span class="empty-glyph">◉</span><strong>Sin segmentos todavía</strong><span>Ejecuta K-Means para descubrir grupos dentro del conjunto.</span></div>{% endif %}
+                    </section>
+                </div>
+
+                <section class="module-panel vision-panel" id="cnn" aria-labelledby="cnn-title">
+                    <div class="section-heading">
+                        <div class="section-title-group"><span class="section-icon amber-icon">▧</span><div><p class="section-kicker">APRENDIZAJE PROFUNDO · MNIST</p><h2 id="cnn-title">Reconocimiento de dígitos</h2></div></div><span class="section-index">04 <span>/</span> CNN</span>
+                    </div>
+                    <div class="vision-content"><div><p class="module-description">Esta red neuronal reconoce dígitos escritos a mano usando el conjunto de imágenes MNIST.</p><form method="POST" class="vision-form"><label for="image-index">Imagen de prueba <span>(0–9999)</span></label><div><input id="image-index" type="number" name="indice_img" value="0" min="0" max="9999"><button name="accion" value="entrenar_cnn" class="button button-secondary">Entrenar y evaluar <span aria-hidden="true">↗</span></button></div></form>
+                        {% if estado.cnn %}<div class="cnn-results"><div><span>Precisión</span><strong>{{ estado.cnn.accuracy }}%</strong></div><div><span>Dispositivo</span><strong>{{ estado.cnn.dispositivo }}</strong></div><div><span>Dígito real / predicho</span><strong>{{ estado.cnn.real }} <i>→</i> {{ estado.cnn.predicho }}</strong></div></div>{% endif %}</div>
+                        {% if estado.cnn %}<figure class="digit-result"><img src="{{ url_for('static', filename=estado.cnn.imagen) }}" alt="Dígito MNIST comparado con su predicción" loading="lazy"><figcaption>Resultado de la imagen seleccionada</figcaption></figure>{% else %}<div class="vision-empty"><span class="empty-glyph">▧</span><span>El resultado de la imagen aparecerá aquí.</span></div>{% endif %}
+                    </div>
+                </section>
+
+                <details class="guide-panel" id="guia"><summary><span><span class="guide-icon">?</span> Guía rápida: cómo interpretar los resultados</span><span class="guide-chevron">⌄</span></summary><div class="guide-content"><article><h3>Probabilidad de retraso</h3><p>Una probabilidad alta indica que las variables del envío coinciden con patrones asociados a demoras en los datos simulados.</p></article><article><h3>Random Forest y K-Means</h3><p>Random Forest aprende de etiquetas para predecir retrasos. K-Means agrupa envíos similares sin usar esa etiqueta.</p></article><article><h3>¿Por qué estandarizar?</h3><p>K-Means calcula distancias. La estandarización evita que variables con escalas grandes dominen los grupos.</p></article><article><h3>¿Qué hace una convolución?</h3><p>Sus filtros detectan patrones espaciales de una imagen, como bordes y trazos de dígitos.</p></article><article><h3>Calidad de datos</h3><p>Datos incorrectos pueden producir métricas engañosas y decisiones operativas equivocadas.</p></article><article><h3>Siguiente paso</h3><p>Para un sistema real, conecta fuentes verificables, valida entradas y despliega con un servidor de producción.</p></article></div></details>
+
+                <footer class="page-footer"><span><span class="footer-mark">✳</span> LOGISMART <span class="footer-muted">· PROTOTIPO ACADÉMICO</span></span><span>FLASK <i>+</i> SCIKIT-LEARN <i>+</i> PYTORCH</span></footer>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
